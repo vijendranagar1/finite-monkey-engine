@@ -3,7 +3,7 @@
 
 """
 Tree-sitter Based Project Parser
-使用tree-sitter替代ANTLR进行项目解析
+Use tree-sitter instead of ANTLR for project parsing
 """
 
 import os
@@ -17,15 +17,24 @@ from tree_sitter import Language, Parser, Node
 import tree_sitter_solidity
 import tree_sitter_rust
 import tree_sitter_cpp
-import tree_sitter_move
 import tree_sitter_go
 
-# 导入文档分块器
+# Move language support is optional
+try:
+    import tree_sitter_move
+    MOVE_AVAILABLE = True
+except (ImportError, OSError) as e:
+    print(f"⚠️  Warning: tree-sitter-move not available: {e}")
+    print("   Move language support disabled. Other languages will work normally.")
+    MOVE_AVAILABLE = False
+    tree_sitter_move = None
+
+# Import document chunker
 try:
     from .document_chunker import chunk_project_files
     from .chunk_config import ChunkConfigManager
 except ImportError:
-    # 如果相对导入失败，尝试直接导入
+    # If relative import fails, try direct import
     from document_chunker import chunk_project_files
     from chunk_config import ChunkConfigManager
 
@@ -34,12 +43,16 @@ LANGUAGES = {
     'solidity': Language(tree_sitter_solidity.language()),
     'rust': Language(tree_sitter_rust.language()),
     'cpp': Language(tree_sitter_cpp.language()),
-    'move': Language(tree_sitter_move.language()),
     'go': Language(tree_sitter_go.language())
 }
 
+# Add Move support if available
+if MOVE_AVAILABLE:
+    LANGUAGES['move'] = Language(tree_sitter_move.language())
+
 TREE_SITTER_AVAILABLE = True
-print("✅ Tree-sitter解析器已加载，支持五种语言")
+num_languages = len(LANGUAGES)
+print(f"✅ Tree-sitter parser loaded, supporting {num_languages} languages: {', '.join(LANGUAGES.keys())}")
 
 
 class LanguageType:
@@ -51,14 +64,14 @@ class LanguageType:
 
 
 class TreeSitterProjectFilter(object):
-    """基于tree-sitter的项目过滤器"""
+    """Tree-sitter based project filter"""
     
     def __init__(self):
         pass
 
     def filter_file(self, path, filename):
-        """过滤文件"""
-        # 检查文件后缀 - 支持五种语言：Solidity, Rust, C++, Move, Go
+        """Filter files"""
+        # Check file extension - supports five languages: Solidity, Rust, C++, Move, Go
         valid_extensions = ('.sol', '.rs', '.move', '.c', '.cpp', '.cxx', '.cc', '.C', '.h', '.hpp', '.hxx', '.go')
         if not any(filename.endswith(ext) for ext in valid_extensions) or filename.endswith('.t.sol'):
             return True
@@ -66,19 +79,19 @@ class TreeSitterProjectFilter(object):
         return False
 
     def filter_contract(self, function):
-        """过滤合约函数"""
-        # 支持的语言不进行筛选：rust, move, cpp
-        # 检查文件扩展名或函数名特征来识别语言类型
+        """Filter contract functions"""
+        # Supported languages without filtering: rust, move, cpp
+        # Check file extension or function name features to identify language type
         file_path = function.get('file_path', '')
         if file_path:
-            if file_path.endswith('.rs'):  # Rust文件
+            if file_path.endswith('.rs'):  # Rust file
                 return False
-            if file_path.endswith('.move'):  # Move文件
+            if file_path.endswith('.move'):  # Move file
                 return False
-            if file_path.endswith(('.c', '.cpp', '.cxx', '.cc', '.C', '.h', '.hpp', '.hxx')):  # C++文件
+            if file_path.endswith(('.c', '.cpp', '.cxx', '.cc', '.C', '.h', '.hpp', '.hxx')):  # C++ file
                 return False
         
-        # 兼容旧的命名方式
+        # Compatible with old naming conventions
         if '_rust' in function["name"]:
             return False
         if '_move' in function["name"]:
@@ -86,23 +99,23 @@ class TreeSitterProjectFilter(object):
         if '_cpp' in function["name"]:
             return False
         
-        # 过滤构造函数和接收函数
+        # Filter constructor and receive functions
         if function.get('visibility') in ['constructor', 'receive', 'fallback']:
             return True
         
         return False
 
     def should_check_function_code_if_statevar_assign(self, function_code, contract_code):
-        """检查函数代码中是否应该进行状态变量赋值检查"""
+        """Check if state variable assignment check should be performed in function code"""
         return True
 
     def check_function_code_if_statevar_assign(self, function_code, contract_code):
-        """检查函数代码中的状态变量赋值"""
+        """Check state variable assignments in function code"""
         return self.should_check_function_code_if_statevar_assign(function_code, contract_code)
 
 
 def _detect_language_from_path(file_path: Path) -> Optional[str]:
-    """根据文件路径检测语言类型"""
+    """Detect language type from file path"""
     suffix = file_path.suffix.lower()
     
     if suffix == '.sol':
@@ -119,45 +132,45 @@ def _detect_language_from_path(file_path: Path) -> Optional[str]:
 
 
 def _extract_functions_from_node(node: Node, source_code: bytes, language: str, file_path: str) -> List[Dict]:
-    """从AST节点中提取函数信息"""
+    """Extract function information from AST nodes"""
     functions = []
     
     def traverse_node(node, contract_name=""):
         if node.type == 'function_definition' and language == 'solidity':
-            # Solidity函数定义
+            # Solidity function definition
             func_info = _parse_solidity_function(node, source_code, contract_name, file_path)
             if func_info:
                 functions.append(func_info)
         
         elif node.type == 'function_item' and language == 'rust':
-            # Rust函数定义
+            # Rust function definition
             func_info = _parse_rust_function(node, source_code, file_path)
             if func_info:
                 functions.append(func_info)
         
         elif node.type == 'function_definition' and language == 'cpp':
-            # C++函数定义
+            # C++ function definition
             func_info = _parse_cpp_function(node, source_code, file_path)
             if func_info:
                 functions.append(func_info)
         
         elif node.type == 'function_decl' and language == 'move':
-            # Move函数定义
+            # Move function definition
             func_info = _parse_move_function(node, source_code, file_path)
             if func_info:
                 functions.append(func_info)
         
         elif node.type == 'function_declaration' and language == 'go':
-            # Go函数定义
+            # Go function definition
             func_info = _parse_go_function(node, source_code, file_path)
             if func_info:
                 functions.append(func_info)
         
         elif node.type == 'contract_declaration' and language == 'solidity':
-            # Solidity合约声明
+            # Solidity contract declaration
             contract_name = _get_node_text(node.child_by_field_name('name'), source_code)
         
-        # 递归遍历子节点
+        # Recursively traverse child nodes
         for child in node.children:
             traverse_node(child, contract_name)
     
@@ -166,29 +179,29 @@ def _extract_functions_from_node(node: Node, source_code: bytes, language: str, 
 
 
 def _get_node_text(node: Node, source_code: bytes) -> str:
-    """获取节点对应的源代码文本"""
+    """Get the source code text corresponding to the node"""
     if node is None:
         return ""
     return source_code[node.start_byte:node.end_byte].decode('utf-8')
 
 
 def _extract_function_calls(node: Node, source_code: bytes) -> List[str]:
-    """从函数节点中提取函数调用"""
+    """Extract function calls from function nodes"""
     calls = []
     
     def traverse_for_calls(node):
-        # Move语言的函数调用节点类型
+        # Move language function call node types
         if node.type in ['call_expr', 'receiver_call']:
             called_func = _get_function_call_name(node, source_code)
             if called_func:
                 calls.append(called_func)
-        # 其他语言的函数调用节点类型
+        # Other language function call node types
         elif node.type == 'call_expression':
             called_func = _get_function_call_name(node, source_code)
             if called_func:
                 calls.append(called_func)
         
-        # 递归遍历子节点
+        # Recursively traverse child nodes
         for child in node.children:
             traverse_for_calls(child)
     
@@ -197,69 +210,69 @@ def _extract_function_calls(node: Node, source_code: bytes) -> List[str]:
 
 
 def _get_function_call_name(call_node: Node, source_code: bytes) -> Optional[str]:
-    """从call_expression节点中提取被调用的函数名"""
+    """Extract the called function name from call_expression node"""
     try:
-        # Move语言: call_expr 和 receiver_call
+        # Move language: call_expr and receiver_call
         if call_node.type == 'call_expr':
-            # Move函数调用: name_access_chain + call_args
+            # Move function call: name_access_chain + call_args
             for child in call_node.children:
                 if child.type == 'name_access_chain':
                     chain_text = _get_node_text(child, source_code).strip()
-                    # 处理模块调用: module::function -> module.function
+                    # Handle module calls: module::function -> module.function
                     if '::' in chain_text:
                         parts = chain_text.split('::')
                         if len(parts) >= 2:
                             module_name = parts[-2]
                             func_name = parts[-1]
                             return f"{module_name}.{func_name}"
-                    # 简单函数调用
+                    # Simple function call
                     return chain_text
         elif call_node.type == 'receiver_call':
-            # Move方法调用: obj.method()
+            # Move method call: obj.method()
             for child in call_node.children:
                 if child.type == 'identifier':
-                    # 返回方法名
+                    # Return method name
                     return _get_node_text(child, source_code).strip()
         
-        # 遍历call_expression的子节点查找函数名（Rust/Solidity）
+        # Traverse call_expression child nodes to find function name (Rust/Solidity)
         for child in call_node.children:
-            # Rust: scoped_identifier (如 instructions::borrow)
+            # Rust: scoped_identifier (e.g. instructions::borrow)
             if child.type == 'scoped_identifier':
                 scoped_text = _get_node_text(child, source_code).strip()
-                # 将 Rust 模块调用转换为我们的命名格式
+                # Convert Rust module calls to our naming format
                 # instructions::withdraw -> withdraw.withdraw
                 if '::' in scoped_text:
                     parts = scoped_text.split('::')
                     if len(parts) >= 2:
                         module_name = parts[-2]  # instructions
                         func_name = parts[-1]    # withdraw
-                        # 对于 instructions 模块，函数名就是文件名
+                        # For instructions module, function name is the file name
                         if module_name == 'instructions':
                             return f"{func_name}.{func_name}"
                         else:
                             return f"{module_name}.{func_name}"
-                return scoped_text  # 保留原始名称作为备选
-            # Rust: identifier (如 simple_function_call)
+                return scoped_text  # Keep original name as fallback
+            # Rust: identifier (e.g. simple_function_call)
             elif child.type == 'identifier':
                 return _get_node_text(child, source_code).strip()
-            # Rust: field_expression (如 obj.method)
+            # Rust: field_expression (e.g. obj.method)
             elif child.type == 'field_expression':
                 field_text = _get_node_text(child, source_code).strip()
                 return field_text
             # Solidity: expression
             elif child.type == 'expression':
-                # 在expression中查找实际的函数名
+                # Find actual function name in expression
                 for expr_child in child.children:
                     if expr_child.type == 'identifier':
-                        # 简单函数调用，如: functionName()
+                        # Simple function call, e.g.: functionName()
                         return _get_node_text(expr_child, source_code).strip()
                     elif expr_child.type == 'member_expression':
-                        # 成员函数调用，如: obj.method()
+                        # Member function call, e.g.: obj.method()
                         member_text = _get_node_text(expr_child, source_code).strip()
                         if '.' in member_text:
-                            return member_text.split('.')[-1]  # 返回方法名
+                            return member_text.split('.')[-1]  # Return method name
                         return member_text
-            # Solidity: member_expression（作为备选方案）
+            # Solidity: member_expression (as fallback)
             elif child.type == 'member_expression':
                 member_text = _get_node_text(child, source_code).strip()
                 if '.' in member_text:
@@ -271,7 +284,7 @@ def _get_function_call_name(call_node: Node, source_code: bytes) -> Optional[str
 
 
 def _parse_solidity_function(node: Node, source_code: bytes, contract_name: str, file_path: str) -> Optional[Dict]:
-    """解析Solidity函数"""
+    """Parse Solidity functions"""
     try:
         name_node = node.child_by_field_name('name')
         if not name_node:
@@ -280,38 +293,38 @@ def _parse_solidity_function(node: Node, source_code: bytes, contract_name: str,
         func_name = _get_node_text(name_node, source_code)
         func_content = _get_node_text(node, source_code)
         
-        # 提取可见性
-        visibility = 'public'  # 默认
+        # Extract visibility
+        visibility = 'public'  # default
         for child in node.children:
             if child.type == 'visibility':
-                # 在visibility节点的children中查找具体的可见性关键字
+                # Find specific visibility keywords in visibility node's children
                 for vis_child in child.children:
                     if vis_child.type in ['public', 'private', 'internal', 'external']:
                         visibility = vis_child.type
                         break
                 break
         
-        # 提取修饰符和参数
+        # Extract modifiers and parameters
         modifiers = []
         parameters = []
         return_type = ''
         
         for child in node.children:
             if child.type == 'modifier_invocation':
-                # 解析修饰符
+                # Parse modifiers
                 modifier_name = _get_node_text(child, source_code).strip()
                 if modifier_name:
                     modifiers.append(modifier_name)
             elif child.type == 'parameter':
-                # 解析参数
+                # Parse parameters
                 param_text = _get_node_text(child, source_code).strip()
                 if param_text:
                     parameters.append(param_text)
             elif child.type == 'return_type_definition':
-                # 解析返回类型
+                # Parse return type
                 return_type = _get_node_text(child, source_code).strip().replace('returns', '').strip().strip('(').strip(')')
         
-        # 提取函数调用
+        # Extract function calls
         function_calls = _extract_function_calls(node, source_code)
         
         return {
@@ -333,12 +346,12 @@ def _parse_solidity_function(node: Node, source_code: bytes, contract_name: str,
             'type': 'FunctionDefinition'
         }
     except Exception as e:
-        print(f"解析Solidity函数失败: {e}")
+        print(f"Failed to parse Solidity function: {e}")
         return None
 
 
 def _parse_rust_function(node: Node, source_code: bytes, file_path: str) -> Optional[Dict]:
-    """解析Rust函数"""
+    """Parse Rust functions"""
     try:
         name_node = node.child_by_field_name('name')
         if not name_node:
@@ -347,47 +360,47 @@ def _parse_rust_function(node: Node, source_code: bytes, file_path: str) -> Opti
         func_name = _get_node_text(name_node, source_code)
         func_content = _get_node_text(node, source_code)
         
-        # 从文件路径提取文件名（不包含扩展名）
+        # Extract filename from file path (without extension)
         import os
         file_name = os.path.splitext(os.path.basename(file_path))[0] if file_path else 'unknown'
         
-        # 提取可见性修饰符
-        visibility = 'private'  # Rust默认为私有
+        # Extract visibility modifiers
+        visibility = 'private'  # Rust defaults to private
         modifiers = []
         parameters = []
         return_type = ''
         
         for child in node.children:
             if child.type == 'visibility_modifier':
-                # Rust可见性：pub, pub(crate), pub(super), pub(in path)
+                # Rust visibility: pub, pub(crate), pub(super), pub(in path)
                 vis_text = _get_node_text(child, source_code).strip()
                 if vis_text.startswith('pub'):
                     visibility = 'public'
                     if '(' in vis_text:  # pub(crate), pub(super) etc.
                         modifiers.append(vis_text)
             elif child.type == 'parameters':
-                # 解析参数列表
+                # Parse parameter list
                 param_text = _get_node_text(child, source_code).strip().strip('(').strip(')')
                 if param_text:
-                    # 简单分割参数（可以进一步优化）
+                    # Simple parameter splitting (can be further optimized)
                     params = [p.strip() for p in param_text.split(',') if p.strip()]
                     parameters.extend(params)
             elif child.type in ['type', 'primitive_type', 'generic_type']:
-                # 可能是返回类型
+                # Possibly return type
                 return_type = _get_node_text(child, source_code).strip()
         
-        # 检查是否有返回类型箭头
+        # Check if there's a return type arrow
         if '->' in func_content:
             return_part = func_content.split('->')[1].split('{')[0].strip() if '{' in func_content else func_content.split('->')[1].strip()
             if return_part:
                 return_type = return_part
         
-        # 提取函数调用
+        # Extract function calls
         function_calls = _extract_function_calls(node, source_code)
         
         return {
-            'name': f"{file_name}.{func_name}",  # 修改为 文件名.函数名 格式
-            'contract_name': file_name,  # 修改为文件名
+            'name': f"{file_name}.{func_name}",  # Changed to filename.functionname format
+            'contract_name': file_name,  # Changed to filename
             'content': func_content,
             'signature': func_content.split('{')[0].strip() if '{' in func_content else func_content,
             'visibility': visibility,
@@ -404,12 +417,12 @@ def _parse_rust_function(node: Node, source_code: bytes, file_path: str) -> Opti
             'type': 'FunctionDefinition'
         }
     except Exception as e:
-        print(f"解析Rust函数失败: {e}")
+        print(f"Failed to parse Rust function: {e}")
         return None
 
 
 def _parse_cpp_function(node: Node, source_code: bytes, file_path: str) -> Optional[Dict]:
-    """解析C++函数"""
+    """Parse C++ functions"""
     try:
         declarator = node.child_by_field_name('declarator')
         if not declarator:
@@ -485,12 +498,12 @@ def _parse_cpp_function(node: Node, source_code: bytes, file_path: str) -> Optio
             'type': 'FunctionDefinition'
         }
     except Exception as e:
-        print(f"解析C++函数失败: {e}")
+        print(f"Failed to parse C++ function: {e}")
         return None
 
 
 def _parse_move_function(node: Node, source_code: bytes, file_path: str) -> Optional[Dict]:
-    """解析Move函数"""
+    """Parse Move functions"""
     try:
         name_node = node.child_by_field_name('name')
         if not name_node:
@@ -606,12 +619,12 @@ def _parse_move_function(node: Node, source_code: bytes, file_path: str) -> Opti
             'type': 'FunctionDefinition'
         }
     except Exception as e:
-        print(f"解析Move函数失败: {e}")
+        print(f"Failed to parse Move function: {e}")
         return None
 
 
 def _parse_go_function(node: Node, source_code: bytes, file_path: str) -> Optional[Dict]:
-    """解析Go函数"""
+    """Parse Go functions"""
     try:
         name_node = node.child_by_field_name('name')
         if not name_node:
@@ -671,14 +684,14 @@ def _parse_go_function(node: Node, source_code: bytes, file_path: str) -> Option
             'type': 'FunctionDefinition'
         }
     except Exception as e:
-        print(f"解析Go函数失败: {e}")
+        print(f"Failed to parse Go function: {e}")
         return None
 
 
 def parse_project(project_path, project_filter=None):
     """
-    使用tree-sitter解析项目
-    保持与原始parse_project函数相同的接口，并添加文档分块功能
+    Parse project using tree-sitter
+    Maintains the same interface as the original parse_project function, with document chunking functionality
     """
     if project_filter is None:
         project_filter = TreeSitterProjectFilter([], [])
@@ -689,32 +702,32 @@ def parse_project(project_path, project_filter=None):
     ignore_folders.add('.git')
 
     all_results = []
-    all_file_paths = []  # 收集所有文件路径用于分块
+    all_file_paths = []  # Collect all file paths for chunking
 
-    # 遍历项目目录
+    # Traverse project directory
     for dirpath, dirs, files in os.walk(project_path):
         dirs[:] = [d for d in dirs if d not in ignore_folders]
         for file in files:
             file_path = os.path.join(dirpath, file)
             
-            # 收集所有文件路径（不分后缀名）用于分块
+            # Collect all file paths (regardless of extension) for chunking
             all_file_paths.append(file_path)
             
-            # 应用文件过滤（仅用于函数解析）
+            # Apply file filtering (only for function parsing)
             to_scan = not project_filter.filter_file(dirpath, file)
             print("parsing file: ", file_path, " " if to_scan else "[skipped]")
 
             if to_scan:
-                # 检测语言类型
+                # Detect language type
                 language = _detect_language_from_path(Path(file))
                 if language:
                     try:
-                        # 使用tree-sitter分析文件
+                        # Analyze file using tree-sitter
                         with open(file_path, 'rb') as f:
                             source_code = f.read()
                         
                         parser = Parser()
-                        parser.language = LANGUAGES[language]  # 修正API调用
+                        parser.language = LANGUAGES[language]  # Corrected API call
                         
                         tree = parser.parse(source_code)
                         functions = _extract_functions_from_node(tree.root_node, source_code, language, file_path)
@@ -722,57 +735,57 @@ def parse_project(project_path, project_filter=None):
                         all_results.extend(functions)
                         
                         if functions:
-                            print(f"  -> 解析到 {len(functions)} 个函数")
+                            print(f"  -> Parsed {len(functions)} functions")
                                 
                     except Exception as e:
-                        print(f"⚠️  解析文件失败 {file_path}: {e}")
+                        print(f"⚠️  Failed to parse file {file_path}: {e}")
                         continue
 
-    # 过滤函数
+    # Filter functions
     functions = [result for result in all_results if result['type'] == 'FunctionDefinition']
     
-    # 应用函数过滤
+    # Apply function filtering
     functions_to_check = []
     for function in functions:
         if not project_filter.filter_contract(function):
             functions_to_check.append(function)
 
-    print(f"📊 解析完成: 总函数 {len(functions)} 个，待检查 {len(functions_to_check)} 个")
+    print(f"📊 Parsing completed: Total functions {len(functions)}, Functions to check {len(functions_to_check)}")
     
-    # 对项目中的所有文件进行分块（不分后缀名）
-    print("🧩 开始对项目文件进行分块...")
+    # Chunk all project files (regardless of extension)
+    print("🧩 Starting project file chunking...")
     
-    # 获取分块配置 - 项目解析默认使用代码项目配置
+    # Get chunking config - project parsing defaults to code project config
     config = ChunkConfigManager.get_config('code_project')
-    print(f"📋 使用配置: code_project")
+    print(f"📋 Using config: code_project")
     
-    # 处理文件分块
+    # Process file chunking
     chunks = chunk_project_files(all_file_paths, config=config)
     
-    print(f"✅ 分块完成: 共生成 {len(chunks)} 个文档块")
+    print(f"✅ Chunking completed: Generated {len(chunks)} document chunks")
     
-    # 输出分块统计信息
+    # Output chunking statistics
     if chunks:
         chunk_stats = {}
         for chunk in chunks:
             ext = chunk.metadata.get('file_extension', 'unknown') if hasattr(chunk, 'metadata') else 'unknown'
             chunk_stats[ext] = chunk_stats.get(ext, 0) + 1
         
-        print("📊 分块统计:")
+        print("📊 Chunking statistics:")
         for ext, count in sorted(chunk_stats.items()):
-            ext_display = ext if ext else '[无扩展名]'
-            print(f"  - {ext_display}: {count} 个块")
+            ext_display = ext if ext else '[no extension]'
+            print(f"  - {ext_display}: {count} chunks")
     
     return functions, functions_to_check, chunks
 
 
 if __name__ == "__main__":
-    # 简单测试
-    print("🧪 测试Tree-sitter项目解析器...")
+    # Simple test
+    print("🧪 Testing Tree-sitter project parser...")
     
     import tempfile
     with tempfile.TemporaryDirectory() as temp_dir:
-        # 创建测试文件
+        # Create test file
         test_file = os.path.join(temp_dir, 'test.sol')
         with open(test_file, 'w') as f:
             f.write("""
@@ -793,12 +806,12 @@ contract TestContract {
 }
 """)
         
-        # 测试解析
+        # Test parsing
         functions, functions_to_check = parse_project(temp_dir)
-        print(f"✅ 找到 {len(functions)} 个函数，{len(functions_to_check)} 个需要检查")
+        print(f"✅ Found {len(functions)} functions, {len(functions_to_check)} need checking")
         
         if functions_to_check:
             for func in functions_to_check:
                 print(f"  - {func['name']} ({func['visibility']})")
         
-    print("✅ 测试完成")
+    print("✅ Test completed")

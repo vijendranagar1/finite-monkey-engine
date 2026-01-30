@@ -55,11 +55,11 @@ class TreeSitterProjectAudit(object):
         self.call_graphs = []  # 存储所有语言的call_graph
         self.analyzer = MultiLanguageAnalyzer()
         
-        # 初始化日志
+        # Initialize logging
         if LOGGING_AVAILABLE:
             self.logger = get_logger(f"ProjectAudit[{project_id}]")
-            self.logger.info(f"初始化项目审计器: {project_id}")
-            self.logger.info(f"项目路径: {project_path}")
+            self.logger.info(f"Initializing project auditor: {project_id}")
+            self.logger.info(f"Project path: {project_path}")
         else:
             self.logger = None
 
@@ -69,15 +69,15 @@ class TreeSitterProjectAudit(object):
 
     def parse(self):
         """
-        解析项目文件并构建调用树
+        Parse project files and build call trees
         """
         if self.logger:
-            log_step(self.logger, "创建项目过滤器")
+            log_step(self.logger, "Creating project filter")
         
         parser_filter = TreeSitterProjectFilter()
         
         if self.logger:
-            log_step(self.logger, "开始解析项目文件")
+            log_step(self.logger, "Starting project file parsing")
         
         functions, functions_to_check, chunks = parse_project(self.project_path, parser_filter)
         self.functions = functions
@@ -85,24 +85,24 @@ class TreeSitterProjectAudit(object):
         self.chunks = chunks
         
         if self.logger:
-            log_success(self.logger, "项目文件解析完成")
-            log_data_info(self.logger, "总函数数", len(self.functions))
-            log_data_info(self.logger, "待检查函数数", len(self.functions_to_check))
-            log_data_info(self.logger, "文档分块数", len(self.chunks))
+            log_success(self.logger, "Project file parsing completed")
+            log_data_info(self.logger, "Total functions", len(self.functions))
+            log_data_info(self.logger, "Functions to check", len(self.functions_to_check))
+            log_data_info(self.logger, "Document chunks", len(self.chunks))
         
-        # 使用TreeSitterCallTreeBuilder构建调用树
+        # Build call trees using TreeSitterCallTreeBuilder
         if self.logger:
-            log_step(self.logger, "开始构建调用树")
+            log_step(self.logger, "Starting call tree construction")
         else:
-            print("🌳 开始构建调用树...")
+            print("🌳 Starting call tree construction...")
             
         self.call_trees = self.call_tree_builder.build_call_trees(functions_to_check, max_workers=1)
         
         if self.logger:
-            log_success(self.logger, "调用树构建完成")
-            log_data_info(self.logger, "构建的调用树", len(self.call_trees))
+            log_success(self.logger, "Call tree construction completed")
+            log_data_info(self.logger, "Call trees built", len(self.call_trees))
         else:
-            print(f"✅ 调用树构建完成，共构建 {len(self.call_trees)} 个调用树")
+            print(f"✅ Call tree construction completed, built {len(self.call_trees)} call trees")
         
         # 构建 call graph
         self._build_call_graphs()
@@ -151,9 +151,9 @@ class TreeSitterProjectAudit(object):
             return
         
         if self.logger:
-            log_step(self.logger, "开始构建 call graph")
+            log_step(self.logger, "Starting call graph construction")
         else:
-            print("🔗 开始构建 call graph...")
+            print("🔗 Starting call graph construction...")
         
         try:
             # 根据项目路径和函数信息构建 call graph
@@ -165,9 +165,9 @@ class TreeSitterProjectAudit(object):
                 for project_path in paths:
                     try:
                         if self.logger:
-                            self.logger.info(f"分析 {language.value} 项目目录: {project_path}")
+                            self.logger.info(f"Analyzing {language.value} project directory: {project_path}")
                         else:
-                            print(f"  📁 分析 {language.value} 项目目录: {project_path}")
+                            print(f"  📁 Analyzing {language.value} project directory: {project_path}")
                         
                         # 使用MultiLanguageAnalyzer分析整个目录
                         self.analyzer.analyze_directory(project_path, language)
@@ -179,9 +179,9 @@ class TreeSitterProjectAudit(object):
                             total_call_graphs.extend(call_graph)
                             
                         if self.logger:
-                            self.logger.info(f"发现 {len(call_graph)} 个调用关系")
+                            self.logger.info(f"Found {len(call_graph)} call relationships")
                         else:
-                            print(f"  ✅ 发现 {len(call_graph)} 个调用关系")
+                            print(f"  ✅ Found {len(call_graph)} call relationships")
                             
                     except Exception as e:
                         if self.logger:
@@ -193,10 +193,10 @@ class TreeSitterProjectAudit(object):
             self.call_graphs = total_call_graphs
             
             if self.logger:
-                log_success(self.logger, "Call graph 构建完成")
-                log_data_info(self.logger, "构建的调用关系", len(self.call_graphs))
+                log_success(self.logger, "Call graph construction completed")
+                log_data_info(self.logger, "Call relationships built", len(self.call_graphs))
             else:
-                print(f"✅ Call graph 构建完成，共发现 {len(self.call_graphs)} 个调用关系")
+                print(f"✅ Call graph construction completed, found {len(self.call_graphs)} call relationships")
                 
         except Exception as e:
             if self.logger:

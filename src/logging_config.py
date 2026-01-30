@@ -58,13 +58,13 @@ def setup_logging(log_file_path=None, level=logging.INFO):
     root_logger.addHandler(file_handler)
     root_logger.addHandler(console_handler)
     
-    # 记录日志配置信息
+    # Log configuration information
     logger = logging.getLogger(__name__)
     logger.info("="*80)
-    logger.info("🚀 Finite Monkey Engine 日志系统启动")
-    logger.info(f"📁 日志文件路径: {log_file_path}")
-    logger.info(f"📊 日志级别: {logging.getLevelName(level)}")
-    logger.info(f"🕐 启动时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    logger.info("🚀 Finite Monkey Engine Logging System Started")
+    logger.info(f"📁 Log file path: {log_file_path}")
+    logger.info(f"📊 Log level: {logging.getLevelName(level)}")
+    logger.info(f"🕐 Start time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     logger.info("="*80)
     
     return str(log_file_path)
@@ -82,45 +82,45 @@ def get_logger(name):
     return logging.getLogger(name)
 
 def log_section_start(logger, section_name, description=""):
-    """记录章节开始"""
+    """Log section start"""
     logger.info("="*60)
-    logger.info(f"🔥 开始执行: {section_name}")
+    logger.info(f"🔥 Start executing: {section_name}")
     if description:
-        logger.info(f"📝 描述: {description}")
+        logger.info(f"📝 Description: {description}")
     logger.info("="*60)
 
 def log_section_end(logger, section_name, duration=None):
-    """记录章节结束"""
+    """Log section end"""
     logger.info("-"*60)
-    logger.info(f"✅ 完成执行: {section_name}")
+    logger.info(f"✅ Completed execution: {section_name}")
     if duration:
-        logger.info(f"⏱️  执行时间: {duration:.2f}秒")
+        logger.info(f"⏱️  Execution time: {duration:.2f}s")
     logger.info("-"*60)
 
 def log_step(logger, step_name, details=""):
-    """记录执行步骤"""
+    """Log execution step"""
     logger.info(f"🔹 {step_name}")
     if details:
-        logger.info(f"   详情: {details}")
+        logger.info(f"   Details: {details}")
 
 def log_error(logger, error_msg, exception=None):
-    """记录错误信息"""
-    logger.error(f"❌ 错误: {error_msg}")
+    """Log error information"""
+    logger.error(f"❌ Error: {error_msg}")
     if exception:
-        logger.error(f"   异常详情: {str(exception)}", exc_info=True)
+        logger.error(f"   Exception details: {str(exception)}", exc_info=True)
 
 def log_warning(logger, warning_msg):
-    """记录警告信息"""
-    logger.warning(f"⚠️  警告: {warning_msg}")
+    """Log warning information"""
+    logger.warning(f"⚠️  Warning: {warning_msg}")
 
 def log_success(logger, success_msg, details=""):
-    """记录成功信息"""
-    logger.info(f"✅ 成功: {success_msg}")
+    """Log success information"""
+    logger.info(f"✅ Success: {success_msg}")
     if details:
-        logger.info(f"   详情: {details}")
+        logger.info(f"   Details: {details}")
 
 def log_data_info(logger, data_name, count, details=""):
-    """记录数据信息"""
-    logger.info(f"📊 {data_name}: {count}个")
+    """Log data information"""
+    logger.info(f"📊 {data_name}: {count}")
     if details:
-        logger.info(f"   详情: {details}") 
+        logger.info(f"   Details: {details}") 

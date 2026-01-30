@@ -256,7 +256,12 @@
         "exclude_in_planning":"false",
         "exclude_directory":[]
     }
-
+    ,
+    "my-contract": {
+        "path": "my-contract",
+        "files": [],
+        "functions": []
+    }
 
     
     

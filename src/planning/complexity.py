@@ -32,7 +32,7 @@ try:
     try:
         import tree_sitter_move as ts_move
         MOVE_AVAILABLE = True
-    except ImportError:
+    except (ImportError, OSError):
         MOVE_AVAILABLE = False
     
     COMPLEXITY_ANALYSIS_ENABLED = True

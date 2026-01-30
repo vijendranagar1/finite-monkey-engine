@@ -139,11 +139,11 @@ class ChunkConfigManager:
             preset_name = "default"
         
         config = cls.PRESET_CONFIGS[preset_name]
-        print(f"📋 使用预设配置: {preset_name}")
-        print(f"  - 分割策略: {config.split_by}")
-        print(f"  - 块大小: {config.chunk_size}")
-        print(f"  - 重叠大小: {config.chunk_overlap}")
-        print(f"  - 长文本模式: {'是' if config.long_text_mode else '否'}")
+        print(f"📋 Using preset configuration: {preset_name}")
+        print(f"  - Split strategy: {config.split_by}")
+        print(f"  - Chunk size: {config.chunk_size}")
+        print(f"  - Overlap size: {config.chunk_overlap}")
+        print(f"  - Long text mode: {'Yes' if config.long_text_mode else 'No'}")
         
         return config
     
@@ -217,8 +217,8 @@ class ChunkConfigManager:
             print(f"  - 分割策略: {config.split_by}")
             print(f"  - 块大小: {config.chunk_size}")
             print(f"  - 重叠: {config.chunk_overlap}")
-            print(f"  - 最大文件: {config.max_file_size_mb}MB")
-            print(f"  - 长文本模式: {'是' if config.long_text_mode else '否'}")
+            print(f"  - Max file: {config.max_file_size_mb}MB")
+            print(f"  - Long text mode: {'Yes' if config.long_text_mode else 'No'}")
             
             if config.include_extensions:
                 ext_preview = config.include_extensions[:5]

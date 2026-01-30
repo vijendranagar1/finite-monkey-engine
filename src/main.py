@@ -27,29 +27,29 @@ def scan_project(project, db_engine):
     logger = get_logger("scan_project")
     scan_start_time = time.time()
     
-    log_section_start(logger, "项目扫描", f"项目ID: {project.id}, 路径: {project.path}")
+    log_section_start(logger, "Project Scanning", f"Project ID: {project.id}, Path: {project.path}")
     
     # 1. parsing projects  
-    log_step(logger, "Tree-sitter解析项目", f"项目路径: {project.path}")
+    log_step(logger, "Tree-sitter Project Parsing", f"Project path: {project.path}")
     parsing_start = time.time()
     
     project_audit = ProjectAudit(project.id, project.path, db_engine)
     project_audit.parse()
     
     parsing_duration = time.time() - parsing_start
-    log_success(logger, "项目解析完成", f"耗时: {parsing_duration:.2f}秒")
-    log_data_info(logger, "解析的函数", len(project_audit.functions_to_check))
-    log_data_info(logger, "调用树", len(project_audit.call_trees))
-    log_data_info(logger, "调用图", len(project_audit.call_graphs))
+    log_success(logger, "Project parsing completed", f"Duration: {parsing_duration:.2f}s")
+    log_data_info(logger, "Functions parsed", len(project_audit.functions_to_check))
+    log_data_info(logger, "Call trees", len(project_audit.call_trees))
+    log_data_info(logger, "Call graphs", len(project_audit.call_graphs))
     
-    # 1.5 初始化RAG处理器（可选）
-    log_step(logger, "初始化RAG处理器")
+    # 1.5 Initialize RAG processor (optional)
+    log_step(logger, "Initializing RAG processor")
     rag_processor = None
     try:
         from context.rag_processor import RAGProcessor
         rag_start = time.time()
         
-        # 传递project_audit对象，包含functions, functions_to_check, chunks
+        # Pass project_audit object containing functions, functions_to_check, chunks
         rag_processor = RAGProcessor(
             project_audit, 
             "./src/codebaseQA/lancedb", 
@@ -57,103 +57,103 @@ def scan_project(project, db_engine):
         )
         
         rag_duration = time.time() - rag_start
-        log_success(logger, "RAG处理器初始化完成", f"耗时: {rag_duration:.2f}秒")
-        log_data_info(logger, "基于tree-sitter解析的函数构建RAG", len(project_audit.functions_to_check))
-        log_data_info(logger, "基于文档分块构建RAG", len(project_audit.chunks))
-        log_data_info(logger, "使用调用树构建关系型RAG", len(project_audit.call_trees))
-        log_data_info(logger, "集成调用图(Call Graph)", len(project_audit.call_graphs))
+        log_success(logger, "RAG processor initialization completed", f"Duration: {rag_duration:.2f}s")
+        log_data_info(logger, "RAG built from tree-sitter parsed functions", len(project_audit.functions_to_check))
+        log_data_info(logger, "RAG built from document chunks", len(project_audit.chunks))
+        log_data_info(logger, "Relational RAG built using call trees", len(project_audit.call_trees))
+        log_data_info(logger, "Call Graph integrated", len(project_audit.call_graphs))
         
-        # 显示 call graph 统计信息
+        # Display call graph statistics
         if project_audit.call_graphs:
             call_graph_stats = project_audit.get_call_graph_statistics()
-            log_data_info(logger, "Call Graph统计", call_graph_stats)
+            log_data_info(logger, "Call Graph statistics", call_graph_stats)
         
     except ImportError as e:
-        log_warning(logger, "RAG处理器不可用，将使用简化功能")
+        log_warning(logger, "RAG processor not available, using simplified functionality")
         print(e)
-        logger.debug(f"ImportError详情: {e}")
+        logger.debug(f"ImportError details: {e}")
     except Exception as e:
-        log_error(logger, "RAG处理器初始化失败", e)
+        log_error(logger, "RAG processor initialization failed", e)
         rag_processor = None
     
 
     
-    # 2. planning & scanning - 直接使用project_audit
-    log_step(logger, "创建任务管理器")
+    # 2. planning & scanning - directly use project_audit
+    log_step(logger, "Creating task manager")
     project_taskmgr = ProjectTaskMgr(project.id, db_engine) 
-    log_success(logger, "任务管理器创建完成")
+    log_success(logger, "Task manager created")
     
-    # 创建规划处理器，直接传递project_audit
-    log_step(logger, "创建规划处理器")
+    # Create planning processor, directly pass project_audit
+    log_step(logger, "Creating planning processor")
     planning = Planning(project_audit, project_taskmgr)
-    log_success(logger, "规划处理器创建完成")
+    log_success(logger, "Planning processor created")
     
-    # 如果有RAG处理器，初始化planning的RAG功能
+    # If RAG processor exists, initialize planning's RAG functionality
     if rag_processor:
-        log_step(logger, "初始化规划器的RAG功能")
+        log_step(logger, "Initializing planner's RAG functionality")
         planning.initialize_rag_processor("./src/codebaseQA/lancedb", project.id)
-        log_success(logger, "规划器RAG功能初始化完成")
+        log_success(logger, "Planner RAG functionality initialized")
     
-    # 创建AI引擎
-    log_step(logger, "创建AI引擎")
+    # Create AI engine
+    log_step(logger, "Creating AI engine")
     lancedb_table = rag_processor.db if rag_processor else None
     lancedb_table_name = rag_processor.table_name if rag_processor else f"lancedb_{project.id}"
-    logger.info(f"LanceDB表名: {lancedb_table_name}")
+    logger.info(f"LanceDB table name: {lancedb_table_name}")
     
     engine = AiEngine(planning, project_taskmgr, lancedb_table, lancedb_table_name, project_audit)
-    log_success(logger, "AI引擎创建完成")
+    log_success(logger, "AI engine created")
     
-    # 执行规划和扫描
-    log_step(logger, "执行项目规划")
+    # Execute planning and scanning
+    log_step(logger, "Executing project planning")
     planning_start = time.time()
     engine.do_planning()
     planning_duration = time.time() - planning_start
-    log_success(logger, "项目规划完成", f"耗时: {planning_duration:.2f}秒")
+    log_success(logger, "Project planning completed", f"Duration: {planning_duration:.2f}s")
     
-    log_step(logger, "执行漏洞扫描(Reasoning)")
+    log_step(logger, "Executing vulnerability scanning (Reasoning)")
     scan_start = time.time()
     engine.do_scan()
     scan_duration = time.time() - scan_start
-    log_success(logger, "漏洞扫描(Reasoning)完成", f"耗时: {scan_duration:.2f}秒")
+    log_success(logger, "Vulnerability scanning (Reasoning) completed", f"Duration: {scan_duration:.2f}s")
     
-    # 在reasoning完成后，validation开始前进行去重
-    log_step(logger, "Reasoning后去重处理")
+    # Perform deduplication after reasoning, before validation
+    log_step(logger, "Post-reasoning deduplication processing")
     dedup_start = time.time()
     ResProcessor.perform_post_reasoning_deduplication(project.id, db_engine, logger)
     dedup_duration = time.time() - dedup_start
-    log_success(logger, "Reasoning后去重处理完成", f"耗时: {dedup_duration:.2f}秒")
+    log_success(logger, "Post-reasoning deduplication completed", f"Duration: {dedup_duration:.2f}s")
     
     total_scan_duration = time.time() - scan_start_time
-    log_section_end(logger, "项目扫描", total_scan_duration)
+    log_section_end(logger, "Project Scanning", total_scan_duration)
 
     return lancedb_table, lancedb_table_name, project_audit
 
 def check_function_vul(engine, lancedb, lance_table_name, project_audit):
-    """执行漏洞检查，直接使用project_audit数据"""
+    """Execute vulnerability checking, directly use project_audit data"""
     logger = get_logger("check_function_vul")
     check_start_time = time.time()
     
-    log_section_start(logger, "漏洞验证", f"项目ID: {project_audit.project_id}")
+    log_section_start(logger, "Vulnerability Validation", f"Project ID: {project_audit.project_id}")
     
-    log_step(logger, "创建项目任务管理器")
+    log_step(logger, "Creating project task manager")
     project_taskmgr = ProjectTaskMgr(project_audit.project_id, engine)
-    log_success(logger, "项目任务管理器创建完成")
+    log_success(logger, "Project task manager created")
     
-    # 直接使用project_audit创建漏洞检查器
-    log_step(logger, "初始化漏洞检查器")
+    # Directly use project_audit to create vulnerability checker
+    log_step(logger, "Initializing vulnerability checker")
     from validating import VulnerabilityChecker
     checker = VulnerabilityChecker(project_audit, lancedb, lance_table_name)
-    log_success(logger, "漏洞检查器初始化完成")
+    log_success(logger, "Vulnerability checker initialized")
     
-    # 执行漏洞检查
-    log_step(logger, "执行漏洞验证")
+    # Execute vulnerability checking
+    log_step(logger, "Executing vulnerability validation")
     validation_start = time.time()
     checker.check_function_vul(project_taskmgr)
     validation_duration = time.time() - validation_start
-    log_success(logger, "漏洞验证完成", f"耗时: {validation_duration:.2f}秒")
+    log_success(logger, "Vulnerability validation completed", f"Duration: {validation_duration:.2f}s")
     
     total_check_duration = time.time() - check_start_time
-    log_section_end(logger, "漏洞验证", total_check_duration)
+    log_section_end(logger, "Vulnerability Validation", total_check_duration)
 
 
 if __name__ == '__main__':
@@ -162,94 +162,94 @@ if __name__ == '__main__':
     main_logger = get_logger("main")
     main_start_time = time.time()
     
-    main_logger.info("🎯 程序启动参数:")
-    main_logger.info(f"   Python版本: {sys.version}")
-    main_logger.info(f"   工作目录: {os.getcwd()}")
-    main_logger.info(f"   环境变量已加载")
+    main_logger.info("🎯 Program startup parameters:")
+    main_logger.info(f"   Python version: {sys.version}")
+    main_logger.info(f"   Working directory: {os.getcwd()}")
+    main_logger.info(f"   Environment variables loaded")
 
     switch_production_or_test = 'test' # test / direct_excel
-    main_logger.info(f"运行模式: {switch_production_or_test}")
+    main_logger.info(f"Running mode: {switch_production_or_test}")
 
     if switch_production_or_test == 'direct_excel':
-        log_section_start(main_logger, "直接Excel生成模式")
+        log_section_start(main_logger, "Direct Excel Generation Mode")
         
         start_time = time.time()
         
-        # 初始化数据库
-        log_step(main_logger, "初始化数据库连接")
+        # Initialize database
+        log_step(main_logger, "Initializing database connection")
         db_url_from = os.environ.get("DATABASE_URL")
-        main_logger.info(f"数据库URL: {db_url_from}")
+        main_logger.info(f"Database URL: {db_url_from}")
         engine = create_engine(db_url_from)
-        log_success(main_logger, "数据库连接创建完成")
+        log_success(main_logger, "Database connection created")
         
-        # 设置项目参数
-        project_id = 'token0902'  # 使用存在的项目ID
-        main_logger.info(f"目标项目ID: {project_id}")
+        # Set project parameters
+        project_id = 'token0902'  # Use existing project ID
+        main_logger.info(f"Target project ID: {project_id}")
         
-        # 直接生成Excel报告
-        log_step(main_logger, "直接使用ResProcessor生成Excel报告")
+        # Directly generate Excel report
+        log_step(main_logger, "Directly using ResProcessor to generate Excel report")
         excel_start = time.time()
         ResProcessor.generate_excel("./output_direct.xlsx", project_id, engine)
         excel_duration = time.time() - excel_start
-        log_success(main_logger, "Excel报告生成完成", f"耗时: {excel_duration:.2f}秒, 文件: ./output_direct.xlsx")
+        log_success(main_logger, "Excel report generation completed", f"Duration: {excel_duration:.2f}s, File: ./output_direct.xlsx")
         
         total_duration = time.time() - start_time
-        log_section_end(main_logger, "直接Excel生成模式", total_duration)
+        log_section_end(main_logger, "Direct Excel Generation Mode", total_duration)
         
     elif switch_production_or_test == 'test':
-        log_section_start(main_logger, "测试模式执行")
+        log_section_start(main_logger, "Test Mode Execution")
         
         start_time=time.time()
         
-        # 初始化数据库
-        log_step(main_logger, "初始化数据库连接")
+        # Initialize database
+        log_step(main_logger, "Initializing database connection")
         db_url_from = os.environ.get("DATABASE_URL")
-        main_logger.info(f"数据库URL: {db_url_from}")
+        main_logger.info(f"Database URL: {db_url_from}")
         engine = create_engine(db_url_from)
-        log_success(main_logger, "数据库连接创建完成")
+        log_success(main_logger, "Database connection created")
         
-        # 加载数据集
-        log_step(main_logger, "加载数据集")
+        # Load dataset
+        log_step(main_logger, "Loading dataset")
         dataset_base = "./src/dataset/agent-v1-c4"
-        main_logger.info(f"数据集路径: {dataset_base}")
+        main_logger.info(f"Dataset path: {dataset_base}")
         projects = load_dataset(dataset_base)
-        log_success(main_logger, "数据集加载完成", f"找到 {len(projects)} 个项目")
+        log_success(main_logger, "Dataset loaded", f"Found {len(projects)} projects")
  
-        # 设置项目参数
-        project_id = 'dca8'  # 使用存在的项目ID
+        # Set project parameters
+        project_id = 'my-contract'  # Use existing project ID
         project_path = ''
-        main_logger.info(f"目标项目ID: {project_id}")
+        main_logger.info(f"Target project ID: {project_id}")
         project = Project(project_id, projects[project_id])
-        log_success(main_logger, "项目对象创建完成")
+        log_success(main_logger, "Project object created")
         
-        # 检查扫描模式
+        # Check scan mode
         scan_mode = os.getenv("SCAN_MODE","SPECIFIC_PROJECT")
-        main_logger.info(f"扫描模式: {scan_mode}")
+        main_logger.info(f"Scan mode: {scan_mode}")
         
         cmd = 'detect_vul'
-        main_logger.info(f"执行命令: {cmd}")
+        main_logger.info(f"Executing command: {cmd}")
         
         if cmd == 'detect_vul':
-            # 执行项目扫描
+            # Execute project scanning
             lancedb,lance_table_name,project_audit=scan_project(project, engine) # scan
             
-            # 根据扫描模式决定是否执行漏洞验证
+            # Decide whether to execute vulnerability validation based on scan mode
             if scan_mode in ["COMMON_PROJECT", "PURE_SCAN", "CHECKLIST", "COMMON_PROJECT_FINE_GRAINED"]:
-                main_logger.info(f"扫描模式 '{scan_mode}' 需要执行漏洞验证")
+                main_logger.info(f"Scan mode '{scan_mode}' requires vulnerability validation")
                 check_function_vul(engine,lancedb,lance_table_name,project_audit) # confirm
             else:
-                main_logger.info(f"扫描模式 '{scan_mode}' 跳过漏洞验证步骤")
+                main_logger.info(f"Scan mode '{scan_mode}' skips vulnerability validation step")
 
-        # 统计总执行时间
+        # Calculate total execution time
         end_time=time.time()
         total_duration = end_time-start_time
-        log_success(main_logger, "所有扫描任务完成", f"总耗时: {total_duration:.2f}秒")
+        log_success(main_logger, "All scanning tasks completed", f"Total duration: {total_duration:.2f}s")
         
-        # 生成Excel报告
-        log_step(main_logger, "生成Excel报告")
+        # Generate Excel report
+        log_step(main_logger, "Generating Excel report")
         excel_start = time.time()
         ResProcessor.generate_excel("./output.xlsx", project_id, engine)
         excel_duration = time.time() - excel_start
-        log_success(main_logger, "Excel报告生成完成", f"耗时: {excel_duration:.2f}秒, 文件: ./output.xlsx")
+        log_success(main_logger, "Excel report generation completed", f"Duration: {excel_duration:.2f}s, File: ./output.xlsx")
         
-        log_section_end(main_logger, "测试模式执行", time.time() - main_start_time)
+        log_section_end(main_logger, "Test Mode Execution", time.time() - main_start_time)

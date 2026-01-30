@@ -8,7 +8,7 @@ Tree-sitter多语言代码分析器包
 
 from .ts_parser import *
 
-print("✅ Tree-sitter解析器已加载，支持四种语言")
+print("✅ Tree-sitter parser loaded, supporting four languages")
 
 __all__ = [
     'LanguageType', 'CallType',

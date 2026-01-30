@@ -15,8 +15,15 @@ from tree_sitter import Language, Parser
 import tree_sitter_solidity as ts_solidity
 import tree_sitter_rust as ts_rust
 import tree_sitter_cpp as ts_cpp
-import tree_sitter_move as ts_move
 import tree_sitter_go as ts_go
+
+# Move language support is optional
+try:
+    import tree_sitter_move as ts_move
+    MOVE_AVAILABLE = True
+except (ImportError, OSError):
+    ts_move = None
+    MOVE_AVAILABLE = False
 
 from .data_structures import (
     LanguageType, CallType, FunctionInfo, StructInfo, 
@@ -51,7 +58,10 @@ class BaseParser(ABC):
         elif self.language == LanguageType.CPP:
             language = Language(ts_cpp.language())
         elif self.language == LanguageType.MOVE:
-            language = Language(ts_move.language())
+            if MOVE_AVAILABLE and ts_move:
+                language = Language(ts_move.language())
+            else:
+                raise ValueError(f"Move language support not available (tree-sitter-move not installed)")
         elif self.language == LanguageType.GO:
             language = Language(ts_go.language())
         else:

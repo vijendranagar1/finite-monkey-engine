@@ -1,0 +1,141 @@
+2025-11-25 17:17:27 | INFO     | logging_config       | setup_logging   | ================================================================================
+2025-11-25 17:17:27 | INFO     | logging_config       | setup_logging   | 🚀 Finite Monkey Engine Logging System Started
+2025-11-25 17:17:27 | INFO     | logging_config       | setup_logging   | 📁 Log file path: logs/finite_monkey_engine_20251125_171727.log
+2025-11-25 17:17:27 | INFO     | logging_config       | setup_logging   | 📊 Log level: INFO
+2025-11-25 17:17:27 | INFO     | logging_config       | setup_logging   | 🕐 Start time: 2025-11-25 17:17:27
+2025-11-25 17:17:27 | INFO     | logging_config       | setup_logging   | ================================================================================
+2025-11-25 17:17:27 | INFO     | main                 | <module>        | 🎯 Program startup parameters:
+2025-11-25 17:17:27 | INFO     | main                 | <module>        |    Python version: 3.10.1 (main, Aug 22 2024, 19:14:07) [GCC 11.4.0]
+2025-11-25 17:17:27 | INFO     | main                 | <module>        |    Working directory: /home/im/Downloads/finite-monkey-engine
+2025-11-25 17:17:27 | INFO     | main                 | <module>        |    Environment variables loaded
+2025-11-25 17:17:27 | INFO     | main                 | <module>        | Running mode: test
+2025-11-25 17:17:27 | INFO     | main                 | log_section_start | ============================================================
+2025-11-25 17:17:27 | INFO     | main                 | log_section_start | 🔥 Start executing: Test Mode Execution
+2025-11-25 17:17:27 | INFO     | main                 | log_section_start | ============================================================
+2025-11-25 17:17:27 | INFO     | main                 | log_step        | 🔹 Initializing database connection
+2025-11-25 17:17:27 | INFO     | main                 | <module>        | Database URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+2025-11-25 17:17:27 | INFO     | main                 | log_success     | ✅ Success: Database connection created
+2025-11-25 17:17:27 | INFO     | main                 | log_step        | 🔹 Loading dataset
+2025-11-25 17:17:27 | INFO     | main                 | <module>        | Dataset path: ./src/dataset/agent-v1-c4
+2025-11-25 17:17:27 | INFO     | main                 | log_success     | ✅ Success: Dataset loaded
+2025-11-25 17:17:27 | INFO     | main                 | log_success     |    Details: Found 31 projects
+2025-11-25 17:17:27 | INFO     | main                 | <module>        | Target project ID: my-contract
+2025-11-25 17:17:27 | INFO     | main                 | log_success     | ✅ Success: Project object created
+2025-11-25 17:17:27 | INFO     | main                 | <module>        | Scan mode: PURE_SCAN
+2025-11-25 17:17:27 | INFO     | main                 | <module>        | Executing command: detect_vul
+2025-11-25 17:17:27 | INFO     | scan_project         | log_section_start | ============================================================
+2025-11-25 17:17:27 | INFO     | scan_project         | log_section_start | 🔥 Start executing: Project Scanning
+2025-11-25 17:17:27 | INFO     | scan_project         | log_section_start | 📝 Description: Project ID: my-contract, Path: ./src/dataset/agent-v1-c4/my-contract
+2025-11-25 17:17:27 | INFO     | scan_project         | log_section_start | ============================================================
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        | 🔹 Tree-sitter Project Parsing
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        |    Details: Project path: ./src/dataset/agent-v1-c4/my-contract
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | __init__        | Initializing project auditor: my-contract
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | __init__        | Project path: ./src/dataset/agent-v1-c4/my-contract
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_step        | 🔹 Creating project filter
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_step        | 🔹 Starting project file parsing
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | __init__        | Initialized TextSplitter with split_by=word, chunk_size=1000, chunk_overlap=250, batch_size=1000
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | split_text      | Splitting text with split_by: word, chunk_size: 1000, chunk_overlap: 250
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | _split_text_into_units | Text split by ' ' into 1870 parts.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | split_text      | Text split into 1870 parts.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | _merge_units_to_chunks | Merged into 3 chunks.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | split_text      | Text merged into 3 chunks.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | call            | Processed 1 documents into 3 split documents.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | split_text      | Splitting text with split_by: word, chunk_size: 1000, chunk_overlap: 250
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | _split_text_into_units | Text split by ' ' into 2109 parts.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | split_text      | Text split into 2109 parts.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | _merge_units_to_chunks | Merged into 3 chunks.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | split_text      | Text merged into 3 chunks.
+2025-11-25 17:17:27 | INFO     | adalflow.components.data_process.text_splitter | call            | Processed 1 documents into 3 split documents.
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_success     | ✅ Success: Project file parsing completed
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_data_info   | 📊 Total functions: 18
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_data_info   | 📊 Functions to check: 18
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_data_info   | 📊 Document chunks: 6
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_step        | 🔹 Starting call tree construction
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_success     | ✅ Success: Call tree construction completed
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_data_info   | 📊 Call trees built: 18
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_step        | 🔹 Starting call graph construction
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | _build_call_graphs | Analyzing solidity project directory: src/dataset/agent-v1-c4/my-contract
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | _build_call_graphs | Found 24 call relationships
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_success     | ✅ Success: Call graph construction completed
+2025-11-25 17:17:27 | INFO     | ProjectAudit[my-contract] | log_data_info   | 📊 Call relationships built: 24
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     | ✅ Success: Project parsing completed
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     |    Details: Duration: 0.04s
+2025-11-25 17:17:27 | INFO     | scan_project         | log_data_info   | 📊 Functions parsed: 18
+2025-11-25 17:17:27 | INFO     | scan_project         | log_data_info   | 📊 Call trees: 18
+2025-11-25 17:17:27 | INFO     | scan_project         | log_data_info   | 📊 Call graphs: 24
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        | 🔹 Initializing RAG processor
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     | ✅ Success: RAG processor initialization completed
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     |    Details: Duration: 0.01s
+2025-11-25 17:17:27 | INFO     | scan_project         | log_data_info   | 📊 RAG built from tree-sitter parsed functions: 18
+2025-11-25 17:17:27 | INFO     | scan_project         | log_data_info   | 📊 RAG built from document chunks: 6
+2025-11-25 17:17:27 | INFO     | scan_project         | log_data_info   | 📊 Relational RAG built using call trees: 18
+2025-11-25 17:17:27 | INFO     | scan_project         | log_data_info   | 📊 Call Graph integrated: 24
+2025-11-25 17:17:27 | INFO     | scan_project         | log_data_info   | 📊 Call Graph statistics: {'total_edges': 24, 'languages': {'solidity': 24}, 'call_types': {'direct': 24}, 'unique_functions_count': 23}
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        | 🔹 Creating task manager
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     | ✅ Success: Task manager created
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        | 🔹 Creating planning processor
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     | ✅ Success: Planning processor created
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        | 🔹 Initializing planner's RAG functionality
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     | ✅ Success: Planner RAG functionality initialized
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        | 🔹 Creating AI engine
+2025-11-25 17:17:27 | INFO     | scan_project         | scan_project    | LanceDB table name: lancedb_function_my-contract
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     | ✅ Success: AI engine created
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        | 🔹 Executing project planning
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     | ✅ Success: Project planning completed
+2025-11-25 17:17:27 | INFO     | scan_project         | log_success     |    Details: Duration: 0.04s
+2025-11-25 17:17:27 | INFO     | scan_project         | log_step        | 🔹 Executing vulnerability scanning (Reasoning)
+2025-11-25 17:35:28 | INFO     | scan_project         | log_success     | ✅ Success: Vulnerability scanning (Reasoning) completed
+2025-11-25 17:35:28 | INFO     | scan_project         | log_success     |    Details: Duration: 1081.04s
+2025-11-25 17:35:28 | INFO     | scan_project         | log_step        | 🔹 Post-reasoning deduplication processing
+2025-11-25 17:35:28 | INFO     | scan_project         | log_step        | 🔹 Starting to retrieve vulnerability data after reasoning
+2025-11-25 17:35:28 | INFO     | scan_project         | log_data_info   | 📊 Total task entities: 8
+2025-11-25 17:35:28 | ERROR    | scan_project         | log_error       | ❌ Error: 去重处理失败
+2025-11-25 17:35:28 | ERROR    | scan_project         | log_error       |    Exception details: 'ID'
+Traceback (most recent call last):
+  File "/home/im/Downloads/finite-monkey-engine/src/tree_sitter_parsing/../res_processor/res_processor.py", line 811, in perform_post_reasoning_deduplication
+    original_ids = set(original_df['ID'].astype(str))
+  File "/home/im/.pyenv/versions/3.10.1/lib/python3.10/site-packages/pandas/core/frame.py", line 3761, in __getitem__
+    indexer = self.columns.get_loc(key)
+  File "/home/im/.pyenv/versions/3.10.1/lib/python3.10/site-packages/pandas/core/indexes/range.py", line 349, in get_loc
+    raise KeyError(key)
+KeyError: 'ID'
+2025-11-25 17:35:28 | ERROR    | scan_project         | perform_post_reasoning_deduplication | 详细错误信息: Traceback (most recent call last):
+  File "/home/im/Downloads/finite-monkey-engine/src/tree_sitter_parsing/../res_processor/res_processor.py", line 811, in perform_post_reasoning_deduplication
+    original_ids = set(original_df['ID'].astype(str))
+  File "/home/im/.pyenv/versions/3.10.1/lib/python3.10/site-packages/pandas/core/frame.py", line 3761, in __getitem__
+    indexer = self.columns.get_loc(key)
+  File "/home/im/.pyenv/versions/3.10.1/lib/python3.10/site-packages/pandas/core/indexes/range.py", line 349, in get_loc
+    raise KeyError(key)
+KeyError: 'ID'
+
+2025-11-25 17:35:28 | INFO     | scan_project         | log_success     | ✅ Success: Post-reasoning deduplication completed
+2025-11-25 17:35:28 | INFO     | scan_project         | log_success     |    Details: Duration: 0.02s
+2025-11-25 17:35:28 | INFO     | scan_project         | log_section_end | ------------------------------------------------------------
+2025-11-25 17:35:28 | INFO     | scan_project         | log_section_end | ✅ Completed execution: Project Scanning
+2025-11-25 17:35:28 | INFO     | scan_project         | log_section_end | ⏱️  Execution time: 1081.33s
+2025-11-25 17:35:28 | INFO     | scan_project         | log_section_end | ------------------------------------------------------------
+2025-11-25 17:35:28 | INFO     | main                 | <module>        | Scan mode 'PURE_SCAN' requires vulnerability validation
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_section_start | ============================================================
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_section_start | 🔥 Start executing: Vulnerability Validation
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_section_start | 📝 Description: Project ID: my-contract
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_section_start | ============================================================
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_step        | 🔹 Creating project task manager
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_success     | ✅ Success: Project task manager created
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_step        | 🔹 Initializing vulnerability checker
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_success     | ✅ Success: Vulnerability checker initialized
+2025-11-25 17:35:28 | INFO     | check_function_vul   | log_step        | 🔹 Executing vulnerability validation
+2025-11-25 17:35:33 | INFO     | check_function_vul   | log_success     | ✅ Success: Vulnerability validation completed
+2025-11-25 17:35:33 | INFO     | check_function_vul   | log_success     |    Details: Duration: 4.97s
+2025-11-25 17:35:33 | INFO     | check_function_vul   | log_section_end | ------------------------------------------------------------
+2025-11-25 17:35:33 | INFO     | check_function_vul   | log_section_end | ✅ Completed execution: Vulnerability Validation
+2025-11-25 17:35:33 | INFO     | check_function_vul   | log_section_end | ⏱️  Execution time: 4.99s
+2025-11-25 17:35:33 | INFO     | check_function_vul   | log_section_end | ------------------------------------------------------------
+2025-11-25 17:35:33 | INFO     | main                 | log_success     | ✅ Success: All scanning tasks completed
+2025-11-25 17:35:33 | INFO     | main                 | log_success     |    Details: Total duration: 1086.38s
+2025-11-25 17:35:33 | INFO     | main                 | log_step        | 🔹 Generating Excel report
+2025-11-25 17:35:33 | INFO     | main                 | log_success     | ✅ Success: Excel report generation completed
+2025-11-25 17:35:33 | INFO     | main                 | log_success     |    Details: Duration: 0.00s, File: ./output.xlsx
+2025-11-25 17:35:33 | INFO     | main                 | log_section_end | ------------------------------------------------------------
+2025-11-25 17:35:33 | INFO     | main                 | log_section_end | ✅ Completed execution: Test Mode Execution
+2025-11-25 17:35:33 | INFO     | main                 | log_section_end | ⏱️  Execution time: 1086.38s
+2025-11-25 17:35:33 | INFO     | main                 | log_section_end | ------------------------------------------------------------

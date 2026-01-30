@@ -18,7 +18,15 @@ from .data_structures import (
     ModuleInfo, CallGraphEdge, AnalysisStats
 )
 from .language_configs import get_language_by_extension
-from .parsers import SolidityParser, RustParser, CppParser, MoveParser, GoParser
+from .parsers import SolidityParser, RustParser, CppParser, GoParser
+
+# Move parser is optional
+try:
+    from .parsers import MoveParser
+    MOVE_PARSER_AVAILABLE = True
+except (ImportError, OSError, ValueError):
+    MOVE_PARSER_AVAILABLE = False
+    MoveParser = None
 
 
 class MultiLanguageAnalyzer:
@@ -30,11 +38,18 @@ class MultiLanguageAnalyzer:
             LanguageType.SOLIDITY: SolidityParser(),
             LanguageType.RUST: RustParser(),
             LanguageType.CPP: CppParser(),
-            LanguageType.MOVE: MoveParser(),
             LanguageType.GO: GoParser(),
         }
         
-        print("✅ 使用高级调用树构建器")
+        # Try to add Move parser only if available
+        if MOVE_PARSER_AVAILABLE and MoveParser:
+            try:
+                self.parsers[LanguageType.MOVE] = MoveParser()
+            except (ImportError, OSError, ValueError) as e:
+                print(f"⚠️  Move parser could not be initialized: {e}")
+                print("   Move language analysis will be skipped.")
+        
+        print(f"✅ Using advanced call tree builder (supporting {len(self.parsers)} languages)")
         
         # 当前活跃的解析器
         self._current_parser = None

@@ -20,10 +20,10 @@ class ConfirmationProcessor:
         # 过滤掉已逻辑删除的任务（short_result为"delete"）
         tasks = [task for task in all_tasks if getattr(task, 'short_result', '') != 'delete']
         
-        print(f"📊 任务过滤统计:")
-        print(f"   总任务数: {len(all_tasks)}")
-        print(f"   已逻辑删除的任务数: {len(all_tasks) - len(tasks)}")
-        print(f"   待验证的任务数: {len(tasks)}")
+        print(f"📊 Task filtering statistics:")
+        print(f"   Total tasks: {len(all_tasks)}")
+        print(f"   Logically deleted tasks: {len(all_tasks) - len(tasks)}")
+        print(f"   Tasks to validate: {len(tasks)}")
         
         if len(tasks) == 0:
             print("✅ 没有需要验证的任务")

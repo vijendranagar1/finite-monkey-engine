@@ -8,6 +8,33 @@ from openai import OpenAI
 # 全局模型配置缓存
 _model_config = None
 
+def _build_api_url(api_base: str, endpoint: str) -> str:
+    """
+    Build complete API URL with smart protocol detection.
+    Args:
+        api_base: Base URL from environment (can be with or without protocol)
+        endpoint: API endpoint (e.g., 'chat/completions', 'embeddings')
+    Returns:
+        Complete URL with protocol
+    """
+    # Smart protocol detection: use http:// for localhost/local IPs, https:// for everything else
+    if api_base.startswith('http://') or api_base.startswith('https://'):
+        # Already has protocol
+        base_url = api_base
+    elif api_base.startswith('localhost') or api_base.startswith('127.0.0.1') or api_base.startswith('192.168.') or api_base.startswith('10.') or api_base.startswith('172.'):
+        # Local server - use HTTP
+        base_url = f'http://{api_base}'
+    else:
+        # Remote server - use HTTPS
+        base_url = f'https://{api_base}'
+    
+    # Add /v1 if not already present
+    if not base_url.endswith('/v1'):
+        base_url = f'{base_url}/v1'
+    
+    # Add endpoint
+    return f'{base_url}/{endpoint}'
+
 def get_model(model_key: str) -> str:
     """直接从JSON读取模型名称"""
     global _model_config
@@ -29,14 +56,16 @@ class JSONExtractError(Exception):
         return self.errorinfo
 
 def ask_openai_common(prompt):
-        api_base = os.environ.get('OPENAI_API_BASE', 'api.openai.com')  # Replace with your actual OpenAI API base URL
-        api_key = os.environ.get('OPENAI_API_KEY')  # Replace with your actual OpenAI API key
+        api_base = os.environ.get('OPENAI_API_BASE', 'api.openai.com')
+        api_key = os.environ.get('OPENAI_API_KEY')
+        api_url = _build_api_url(api_base, 'chat/completions')
+        
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}"
         }
         data = {
-            "model": get_model('openai_general'),  # 使用模型管理器获取OpenAI模型
+            "model": get_model('openai_general'),
             "messages": [
                 {
                     "role": "user",
@@ -44,7 +73,7 @@ def ask_openai_common(prompt):
                 }
             ]
         }
-        response = requests.post(f'https://{api_base}/v1/chat/completions', headers=headers, json=data)
+        response = requests.post(api_url, headers=headers, json=data)
         try:
             response_josn = response.json()
         except Exception as e:
@@ -82,9 +111,10 @@ def ask_openai_for_json(prompt):
     #     return ''
     # # print(response_josn['choices'][0]['message']['content'])
     # return response_josn['choices'][0]['message']['content']
+    api_url = _build_api_url(api_base, 'chat/completions')
     while True:
         try:
-            response = requests.post(f'https://{api_base}/v1/chat/completions', headers=headers, json=data)
+            response = requests.post(api_url, headers=headers, json=data)
             response_json = response.json()
             if 'choices' not in response_json:
                 return ''
@@ -115,7 +145,11 @@ def ask_openai_for_json(prompt):
                     print(e)
                     continue
         except Exception as e:
-            print("===Error in requesting LLM. Retry request===")
+            print(f"===Error in requesting LLM: {str(e)}===")
+            print(f"   API Base: {api_base}")
+            print(f"   Model: {data.get('model', 'unknown')}")
+            if hasattr(e, 'response') and e.response is not None:
+                print(f"   Response: {e.response.text[:200]}")
     return cleaned_json
 
 def extract_json_string(response):
@@ -146,6 +180,7 @@ def detect_vulnerabilities(prompt):
     model = get_model('vulnerability_detection')
     api_key = os.environ.get('OPENAI_API_KEY')
     api_base = os.environ.get('OPENAI_API_BASE')
+    api_url = _build_api_url(api_base, 'chat/completions')
     
     headers = {
         'Content-Type': 'application/json',
@@ -163,7 +198,7 @@ def detect_vulnerabilities(prompt):
     }
 
     try:
-        response = requests.post(f'https://{api_base}/v1/chat/completions', 
+        response = requests.post(api_url, 
                                headers=headers, 
                                json=data)
         response.raise_for_status()
@@ -179,6 +214,7 @@ def analyze_code_assumptions(prompt):
     model = get_model('code_assumptions_analysis')
     api_key = os.environ.get('OPENAI_API_KEY','sk-0fzQWrcTc0DASaFT7Q0V0e7c24ZyHMKYgIDpXWrry8XHQAcj')
     api_base = os.environ.get('OPENAI_API_BASE', '4.0.wokaai.com')
+    api_url = _build_api_url(api_base, 'chat/completions')
     
     headers = {
         'Content-Type': 'application/json',
@@ -196,7 +232,7 @@ def analyze_code_assumptions(prompt):
     }
 
     try:
-        response = requests.post(f'https://{api_base}/v1/chat/completions', 
+        response = requests.post(api_url, 
                                headers=headers, 
                                json=data)
         response.raise_for_status()
@@ -214,6 +250,7 @@ def ask_deepseek(prompt):
     # print("prompt:",prompt)
     api_key = os.environ.get('OPENAI_API_KEY')
     api_base = os.environ.get('OPENAI_API_BASE', '4.0.wokaai.com')
+    api_url = _build_api_url(api_base, 'chat/completions')
     # print("api_base:",api_base)
     # print("api_key:",api_key)
     headers = {
@@ -232,7 +269,7 @@ def ask_deepseek(prompt):
     }
 
     try:
-        response = requests.post(f'https://{api_base}/v1/chat/completions', 
+        response = requests.post(api_url, 
                                headers=headers, 
                                json=data)
         response.raise_for_status()
@@ -256,6 +293,68 @@ def clean_text(text: str) -> str:
     return str(text).replace(" ", "").replace("\n", "").replace("\r", "")
 
 def common_get_embedding(text: str):
+    """
+    生成文本的Embedding，支持OpenAI API或本地HuggingFace模型
+    根据环境变量 USE_LOCAL_EMBEDDINGS 决定使用哪种方式
+    """
+    use_local = os.getenv('USE_LOCAL_EMBEDDINGS', 'false').lower() == 'true'
+    
+    if use_local:
+        return _get_local_embedding(text)
+    else:
+        return _get_openai_embedding(text)
+
+
+# Global variable and lock for thread-safe model loading
+_local_embedding_model = None
+_model_lock = None
+
+def _get_local_embedding(text: str):
+    """
+    使用本地HuggingFace模型生成Embedding（无需API调用）
+    Thread-safe implementation with proper locking
+    """
+    try:
+        # 延迟导入，只在需要时加载
+        from sentence_transformers import SentenceTransformer
+        import threading
+        
+        # 单例模式：只加载一次模型（线程安全）
+        global _local_embedding_model, _model_lock
+        
+        # Initialize lock on first use
+        if _model_lock is None:
+            _model_lock = threading.Lock()
+        
+        # Thread-safe model loading
+        if _local_embedding_model is None:
+            with _model_lock:
+                # Double-check after acquiring lock
+                if _local_embedding_model is None:
+                    model_name = os.getenv('LOCAL_EMBEDDING_MODEL', 'BAAI/bge-small-en-v1.5')
+                    print(f"🔧 First use, loading local embedding model: {model_name}")
+                    print(f"   (This may take a few minutes to download model files, only needed on first use)")
+                    _local_embedding_model = SentenceTransformer(model_name)
+                    print(f"✅ Local embedding model loaded successfully!")
+        
+        cleaned_text = clean_text(text)
+        embedding = _local_embedding_model.encode(cleaned_text, convert_to_numpy=True)
+        return embedding.tolist()
+        
+    except ImportError:
+        print("❌ 错误: sentence-transformers 未安装")
+        print("   请运行: pip install sentence-transformers")
+        print("   正在使用零向量作为后备...")
+        return list(np.zeros(384))  # bge-small-en-v1.5 的维度
+    except Exception as e:
+        print(f"❌ 本地嵌入生成错误: {e}")
+        return list(np.zeros(384))
+
+
+def _get_openai_embedding(text: str):
+    """
+    使用OpenAI API生成Embedding
+    """
     api_key = os.getenv('OPENAI_API_KEY')
     if not api_key:
         raise ValueError("OPENAI_API_KEY environment variable is not set")
@@ -277,12 +376,15 @@ def common_get_embedding(text: str):
     }
 
     try:
-        response = requests.post(f'https://{api_base}/v1/embeddings', json=data, headers=headers)
+        api_url = _build_api_url(api_base, 'embeddings')
+        response = requests.post(api_url, json=data, headers=headers)
         response.raise_for_status()
         embedding_data = response.json()
         return embedding_data['data'][0]['embedding']
     except requests.exceptions.RequestException as e:
-        print(f"Error: {e}")
+        print(f"❌ OpenAI Embedding API错误: {e}")
+        print(f"   提示: 如果你没有OpenAI embedding API，可以在.env中设置:")
+        print(f"   USE_LOCAL_EMBEDDINGS=true")
         return list(np.zeros(3072))  # 返回长度为3072的全0数组
 
 
@@ -296,6 +398,7 @@ def perform_initial_vulnerability_validation(prompt):
     model = get_model('initial_vulnerability_validation')
     api_key = os.environ.get('OPENAI_API_KEY')
     api_base = os.environ.get('OPENAI_API_BASE', '4.0.wokaai.com')
+    api_url = _build_api_url(api_base, 'chat/completions')
     
     headers = {
         'Content-Type': 'application/json',
@@ -313,7 +416,7 @@ def perform_initial_vulnerability_validation(prompt):
     }
 
     try:
-        response = requests.post(f'https://{api_base}/v1/chat/completions', 
+        response = requests.post(api_url, 
                                headers=headers, 
                                json=data)
         response.raise_for_status()
@@ -335,6 +438,7 @@ def extract_vulnerability_findings_json(prompt):
     model = get_model('vulnerability_findings_json_extraction')
     api_key = os.environ.get('OPENAI_API_KEY')
     api_base = os.environ.get('OPENAI_API_BASE', '4.0.wokaai.com')
+    api_url = _build_api_url(api_base, 'chat/completions')
     
     headers = {
         'Content-Type': 'application/json',
@@ -352,7 +456,7 @@ def extract_vulnerability_findings_json(prompt):
     }
 
     try:
-        response = requests.post(f'https://{api_base}/v1/chat/completions', 
+        response = requests.post(api_url, 
                                headers=headers, 
                                json=data)
         response.raise_for_status()
@@ -374,6 +478,7 @@ def determine_additional_context_needed(prompt):
     model = get_model('additional_context_determination')
     api_key = os.environ.get('OPENAI_API_KEY')
     api_base = os.environ.get('OPENAI_API_BASE', '4.0.wokaai.com')
+    api_url = _build_api_url(api_base, 'chat/completions')
     
     headers = {
         'Content-Type': 'application/json',
@@ -391,7 +496,7 @@ def determine_additional_context_needed(prompt):
     }
 
     try:
-        response = requests.post(f'https://{api_base}/v1/chat/completions', 
+        response = requests.post(api_url, 
                                headers=headers, 
                                json=data)
         response.raise_for_status()
@@ -415,6 +520,7 @@ def perform_comprehensive_vulnerability_analysis(prompt):
     model = get_model('comprehensive_vulnerability_analysis')
     api_key = os.environ.get('OPENAI_API_KEY')
     api_base = os.environ.get('OPENAI_API_BASE', '4.0.wokaai.com')
+    api_url = _build_api_url(api_base, 'chat/completions')
     
     headers = {
         'Content-Type': 'application/json',
@@ -432,7 +538,7 @@ def perform_comprehensive_vulnerability_analysis(prompt):
     }
 
     try:
-        response = requests.post(f'https://{api_base}/v1/chat/completions', 
+        response = requests.post(api_url, 
                                headers=headers, 
                                json=data)
         response.raise_for_status()
@@ -481,7 +587,8 @@ def summarize_group_vulnerability_results(group_results_prompt: str) -> str:
         
         print(f"🤖 使用模型 {get_model(model_key)} 总结同组漏洞结果...")
         
-        response = requests.post(f'https://{api_base}/v1/chat/completions',
+        api_url = _build_api_url(api_base, 'chat/completions')
+        response = requests.post(api_url,
                                headers=headers,
                                json=payload)
         response.raise_for_status()

@@ -23,17 +23,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 try:
     from .advanced_call_tree_builder import AdvancedCallTreeBuilder
     ADVANCED_BUILDER_AVAILABLE = True
-    print("✅ 使用高级调用树构建器")
+    print("✅ Using advanced call tree builder")
 except ImportError:
     try:
-        # 尝试直接导入
+        # Try direct import
         sys.path.insert(0, os.path.dirname(__file__))
         from advanced_call_tree_builder import AdvancedCallTreeBuilder
         ADVANCED_BUILDER_AVAILABLE = True
-        print("✅ 使用高级调用树构建器")
+        print("✅ Using advanced call tree builder")
     except ImportError:
         ADVANCED_BUILDER_AVAILABLE = False
-        print("⚠️ 高级调用树构建器不可用，使用简化实现")
+        print("⚠️ Advanced call tree builder unavailable, using simplified implementation")
 
 
 class SimplifiedCallTreeBuilder:
@@ -59,10 +59,10 @@ class SimplifiedCallTreeBuilder:
                 'data': func
             }
         
-        print(f"🔍 分析 {len(functions_to_check)} 个函数的调用关系...")
+        print(f"🔍 Analyzing call relationships for {len(functions_to_check)} functions...")
         
-        # 分析每个函数的调用关系
-        for func in tqdm(functions_to_check, desc="分析函数调用关系"):
+        # Analyze call relationships for each function
+        for func in tqdm(functions_to_check, desc="Analyzing function calls"):
             func_name = func['name']  # 使用完整的函数名（包括合约名）
             content = func.get('content', '').lower()
             
@@ -106,7 +106,7 @@ class SimplifiedCallTreeBuilder:
                         relationships['upstream'][other_name] = set()
                     relationships['upstream'][other_name].add(func_name)
         
-        print(f"✅ 调用关系分析完成")
+        print(f"✅ Call relationship analysis completed")
         return relationships, func_map
     
     def _is_function_called_in_content(self, func_name: str, content: str) -> bool:

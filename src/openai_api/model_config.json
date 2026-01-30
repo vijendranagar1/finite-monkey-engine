@@ -1,13 +1,14 @@
+
+
 {
-  "openai_general": "gpt-4.1",
-  "code_assumptions_analysis": "claude-sonnet-4-5",
-  "vulnerability_detection": "claude-sonnet-4-5",
-  "group_results_summarization": "claude-sonnet-4-5",
-  "initial_vulnerability_validation": "gpt-5-codex",
-  "vulnerability_findings_json_extraction": "gpt-4o-mini",
-  "additional_context_determination": "deepseek-reasoner",
-  "comprehensive_vulnerability_analysis": "gpt-5-codex",
-  "final_vulnerability_extraction": "gpt-4o-mini",
-  "structured_json_extraction": "gpt-4.1",
-  "embedding_model": "text-embedding-3-large"
+  "openai_general": "openai/gpt-oss-20b",
+  "code_assumptions_analysis": "openai/gpt-oss-20b",
+  "vulnerability_detection": "openai/gpt-oss-20b",
+  "initial_vulnerability_validation": "openai/gpt-oss-20b",
+  "vulnerability_findings_json_extraction": "openai/gpt-oss-20b",
+  "additional_context_determination": "openai/gpt-oss-20b",
+  "comprehensive_vulnerability_analysis": "openai/gpt-oss-20b",
+  "final_vulnerability_extraction": "openai/gpt-oss-20b",
+  "structured_json_extraction": "openai/gpt-oss-20b",
+  "embedding_model": "BAAI/bge-small-en-v1.5"
 }

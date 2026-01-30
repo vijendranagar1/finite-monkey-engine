@@ -217,16 +217,16 @@ class DocumentChunker:
         # 配置日志
         self.logger = logging.getLogger(__name__)
         
-        # 输出初始化信息
-        print(f"📄 DocumentChunker 初始化:")
-        print(f"  - 分割策略: {split_by}")
-        print(f"  - 块大小: {chunk_size}")
-        print(f"  - 重叠大小: {chunk_overlap}")
-        print(f"  - 长文本模式: {'是' if long_text_mode else '否'}")
-        print(f"  - Adalflow可用: {'是' if ADALFLOW_AVAILABLE else '否'}")
+        # Output initialization information
+        print(f"📄 DocumentChunker initialization:")
+        print(f"  - Split strategy: {split_by}")
+        print(f"  - Chunk size: {chunk_size}")
+        print(f"  - Overlap size: {chunk_overlap}")
+        print(f"  - Long text mode: {'Yes' if long_text_mode else 'No'}")
+        print(f"  - Adalflow available: {'Yes' if ADALFLOW_AVAILABLE else 'No'}")
         
         if long_text_mode:
-            print(f"  🔄 长文本模式已启用，参数已优化")
+            print(f"  🔄 Long text mode enabled, parameters optimized")
     
     @classmethod
     def from_config(cls, config: 'ChunkConfig'):
@@ -308,10 +308,10 @@ class DocumentChunker:
                 chunks = self._process_single_file(Path(file_path))
                 if chunks:
                     all_chunks.extend(chunks)
-                    print(f"✅ 分块文件: {Path(file_path).name} -> {len(chunks)} 个块")
+                    print(f"✅ Chunked file: {Path(file_path).name} -> {len(chunks)} chunks")
                     
             except Exception as e:
-                print(f"❌ 分块文件失败: {Path(file_path).name} - {str(e)}")
+                print(f"❌ Failed to chunk file: {Path(file_path).name} - {str(e)}")
                 continue
         
         return all_chunks

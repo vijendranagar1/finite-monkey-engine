@@ -14,9 +14,9 @@ from tqdm import tqdm
 import tempfile
 from pathlib import Path
 
-# 导入tree-sitter相关模块
+# Import tree-sitter related modules
 from ts_parser_core import MultiLanguageAnalyzer, LanguageType
-print("✅ 高级MultiLanguageAnalyzer可用")
+print("✅ Advanced MultiLanguageAnalyzer available")
 
 
 class AdvancedCallTreeBuilder:
@@ -222,7 +222,7 @@ class AdvancedCallTreeBuilder:
             relationships, func_map = self._simple_analyze_function_relationships(functions_to_check)
             return relationships, func_map, 'simplified'
         
-        print(f"🔍 使用高级分析器分析 {len(functions_to_check)} 个函数的调用关系...")
+        print(f"🔍 Using advanced analyzer to analyze call relationships for {len(functions_to_check)} functions...")
         
         try:
             # 直接使用原始文件进行分析，不创建临时文件
@@ -237,8 +237,8 @@ class AdvancedCallTreeBuilder:
             func_map = {}
             call_graph_found = False
             
-            # 构建函数映射
-            for idx, func in enumerate(tqdm(functions_to_check, desc="构建函数映射")):
+            # Build function mapping
+            for idx, func in enumerate(tqdm(functions_to_check, desc="Building function map")):
                 func_name = func['name']
                 func_map[func_name] = {
                     'index': idx,
@@ -247,8 +247,8 @@ class AdvancedCallTreeBuilder:
                 relationships['upstream'][func_name] = set()
                 relationships['downstream'][func_name] = set()
             
-            # 使用语言分析器分析每个文件
-            for original_path in tqdm(original_files_map.keys(), desc="分析文件调用关系"):
+            # Analyze each file using language analyzer
+            for original_path in tqdm(original_files_map.keys(), desc="Analyzing file call relationships"):
                 try:
                     language = self._detect_language_from_file_path(original_path)
                     self.analyzer.analyze_file(original_path, language)
@@ -286,7 +286,7 @@ class AdvancedCallTreeBuilder:
                 relationships, func_map = self._simple_analyze_function_relationships(functions_to_check)
                 return relationships, func_map, 'simplified'
             
-            print(f"✅ 高级调用关系分析完成")
+            print(f"✅ Advanced call relationship analysis completed")
             return relationships, func_map, 'advanced'
             
         except Exception as e:
@@ -417,18 +417,18 @@ class AdvancedCallTreeBuilder:
         if not functions_to_check:
             return []
         
-        print(f"🌳 开始使用高级分析器为 {len(functions_to_check)} 个函数构建调用树...")
+        print(f"🌳 Starting to build call trees for {len(functions_to_check)} functions using advanced analyzer...")
         
         # 使用高级分析器分析函数关系
         relationships, func_map, analyzer_used = self.analyze_function_relationships(functions_to_check)
         
         call_trees = []
         
-        print("🌲 构建完整的调用树（无深度限制）...")
+        print("🌲 Building complete call trees (no depth limit)...")
         
-        # 为每个函数构建完整的调用树
-        for func in tqdm(functions_to_check, desc="构建完整调用树"):
-            func_name = func['name']  # 使用完整的函数名（包括合约名）
+        # Build complete call tree for each function
+        for func in tqdm(functions_to_check, desc="Building complete call trees"):
+            func_name = func['name']  # Use complete function name (including contract name)
             
             # 构建完整的上游和下游调用树
             upstream_tree = self.build_call_tree(func_name, relationships, 'upstream', func_map)
@@ -447,7 +447,7 @@ class AdvancedCallTreeBuilder:
             
             call_trees.append(call_tree_info)
         
-        print(f"✅ 完整调用树构建完成，共构建 {len(call_trees)} 个调用树")
+        print(f"✅ Complete call tree construction finished, built {len(call_trees)} call trees")
         return call_trees
     
     def get_call_tree_with_depth_limit(self, call_trees: List[Dict], func_name: str, direction: str, max_depth: int = 5) -> Dict:
@@ -595,7 +595,7 @@ class AdvancedCallTreeBuilder:
                     dependency_result['upstream_functions'].update(dependency_graph['upstream_functions'])
                     dependency_result['downstream_functions'].update(dependency_graph['downstream_functions'])
                     
-                    print(f"✅ 找到函数 {target_function} 的依赖关系")
+                    print(f"✅ Found dependencies for function {target_function}")
                     break
                     
             except Exception as e:
@@ -682,7 +682,7 @@ if __name__ == '__main__':
     builder = AdvancedCallTreeBuilder()
     call_trees = builder.build_call_trees(test_functions)
     
-    print(f"\n✅ 构建了 {len(call_trees)} 个调用树")
+    print(f"\n✅ Built {len(call_trees)} call trees")
     for tree in call_trees:
         print(f"\n📊 函数: {tree['function_name']}")
         print(f"  上游调用数: {tree['upstream_count']}")

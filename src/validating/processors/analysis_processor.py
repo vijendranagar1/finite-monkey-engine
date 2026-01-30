@@ -488,8 +488,8 @@ class AnalysisProcessor:
                                        perform_comprehensive_vulnerability_analysis)
         from prompt_factory.vul_check_prompt import VulCheckPrompt
         
-        print(f"🔍 [Round {round_num}] 开始执行单轮检测流程")
-        logs.append(f"第 {round_num} 轮: 开始初步确认")
+        print(f"🔍 [Round {round_num}] Starting single round detection process")
+        logs.append(f"Round {round_num}: Starting initial confirmation")
         
         # 第一步：使用prompt factory生成完整的初步分析prompt
         initial_prompt = VulCheckPrompt.vul_check_prompt_agent_initial_complete(
